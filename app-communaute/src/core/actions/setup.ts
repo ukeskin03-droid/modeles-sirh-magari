@@ -11,7 +11,7 @@ import { isValidCategoryTree, saveCategoryTree, type CategoryTreeInput } from "@
 import { homeSchema, settingsSchema, themeSchema, vocabularySchema, type VocabularyConfig } from "@/core/community/schema";
 import { loadCommunity, saveCommunity } from "@/core/community/service";
 import { MediaError, saveMedia } from "@/core/media/service";
-import { defaultVocabulary, homeBlocksFor } from "@/core/modules/registry";
+import { allModules, defaultVocabulary, homeBlocksFor } from "@/core/modules/registry";
 import { getActiveModules, getT, requireCan } from "@/core/request/context";
 import { setupSteps } from "@/core/setup/steps";
 import type { FormState } from "@/core/ui/forms";
@@ -107,7 +107,10 @@ export async function saveCategoriesAction(_state: FormState, data: FormData): P
     tree = [];
   }
   if (!isValidCategoryTree(tree)) return { error: (await getT())("core.config.categories.error") };
-  await saveCategoryTree(tree);
+  // Tous les modules, même désactivés : leurs contenus sont conservés.
+  await saveCategoryTree(tree, async (deletedIds) => {
+    for (const mod of allModules()) await mod.onCategoriesDeleted?.(deletedIds);
+  });
   return proceed("categories", data);
 }
 

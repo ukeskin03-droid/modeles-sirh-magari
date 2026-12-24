@@ -35,7 +35,7 @@ export const packManifestSchema = z.object({
     favicon: z.string().optional(),
   }),
   theme: themeSchema.optional(),
-  vocabulary: vocabularySchema.default({}),
+  vocabulary: vocabularySchema.optional(),
   /** État et réglages de chaque module, par clé de module */
   modules: z.record(z.string(), z.object({ enabled: z.boolean(), settings: z.record(z.string(), z.unknown()).default({}) })).default({}),
   categories: z.array(categorySchema).default([]),

@@ -251,6 +251,8 @@ export type ModuleDefinition = Contribution & {
   linkedFields: LinkedFieldDefinition[];
   searchProviders?: SearchProviderDefinition[];
   personalData?: PersonalDataDefinition;
+  /** Appelé quand des catégories sont supprimées : le module retire ses références vers elles */
+  onCategoriesDeleted?: (categoryIds: string[]) => Promise<void>;
   /** Formats d'import en masse proposés par le module */
   importFormats?: ImportFormatDefinition[];
   /** Étapes que le module ajoute à l'assistant de configuration (avant le récapitulatif) */

@@ -27,10 +27,23 @@ Tout se passe dans le navigateur, sur un serveur de GitHub.
    (connecté à son compte GitHub), puis « Create codespace ».
 2. Attendre la fin de l'installation (quelques minutes la première fois) : les deux
    communautés démarrent toutes seules.
+   Après une mise à jour du code (`git pull`), relancer `npm run demo` dans le dossier
+   `app-communaute` : l'ancienne version est arrêtée automatiquement.
 3. Onglet « Ports » en bas de l'écran : cliquer sur l'icône globe de la ligne 3001
    (PeopleDoc) ou 3002 (Copropriété).
 4. Après les essais : menu ☰ › « Codespaces » › « Stop current codespace », pour ne pas
    consommer le quota gratuit.
+
+## Limites connues (à traiter avant une mise en production)
+
+- Le blocage après 8 mots de passe faux porte sur l'adresse e-mail : quelqu'un qui la
+  connaît peut bloquer ce compte 15 minutes. Un limiteur par adresse IP, placé devant
+  l'application (hébergeur ou relais), complète cette protection et peut aussi limiter
+  la taille des envois des visiteurs non connectés.
+- Un pack de plus de 50 Mo (beaucoup d'images) s'exporte mais ne se réimporte pas :
+  sauvegarder alors le dossier de données.
+- `npm audit` signale des alertes dans des outils fournis avec Prisma (base MySQL non
+  utilisée ici) ; leur correction demande Prisma 8, à planifier avec des essais.
 
 ## Prérequis
 

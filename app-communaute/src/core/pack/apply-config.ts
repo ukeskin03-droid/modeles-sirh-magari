@@ -5,8 +5,7 @@
  * Renvoie la liste des remarques à montrer à l'utilisateur (ex. « ce pack mentionne un
  * module que cette application ne connaît pas »).
  */
-import { DEFAULT_HOME, DEFAULT_SETTINGS, DEFAULT_THEME } from "@/core/community/schema";
-import { saveCommunity } from "@/core/community/service";
+import { loadCommunity, saveCommunity } from "@/core/community/service";
 import { db, type JsonValue } from "@/core/db/client";
 import { activeModules, allModules } from "@/core/modules/registry";
 import { importPackMedia, type MediaImportReport } from "./media";
@@ -18,7 +17,9 @@ export async function applyPackConfig(pack: Pack): Promise<{ warnings: string[];
   const installed = allModules();
 
   // ── Modules : on vérifie d'abord qu'il en restera au moins un actif.
-  const states = new Map(installed.map((module) => [module.key, manifest.modules[module.key]?.enabled ?? module.defaultEnabled]));
+  // Ce que le pack ne mentionne pas garde sa valeur actuelle.
+  const current = new Map((await db().moduleState.findMany()).map((state) => [state.key, state.enabled]));
+  const states = new Map(installed.map((module) => [module.key, manifest.modules[module.key]?.enabled ?? current.get(module.key) ?? module.defaultEnabled]));
   if (activeModules(states).length === 0) {
     throw new PackError(["Ce pack désactive tous les modules : une communauté doit en garder au moins un actif."]);
   }
@@ -39,26 +40,28 @@ export async function applyPackConfig(pack: Pack): Promise<{ warnings: string[];
     return id ?? null;
   };
 
-  // ── Configuration
+  // ── Configuration (un bloc absent du pack laisse le réglage actuel ; une installation
+  // neuve a déjà les valeurs par défaut)
+  const community = await loadCommunity();
   await saveCommunity({
     name: manifest.identity.name,
     subtitle: manifest.identity.subtitle,
-    logoMediaId: imageId(manifest.identity.logo),
-    faviconMediaId: imageId(manifest.identity.favicon),
-    theme: manifest.theme ?? DEFAULT_THEME,
-    vocabulary: manifest.vocabulary,
-    home: manifest.home ?? DEFAULT_HOME,
-    settings: manifest.settings ?? DEFAULT_SETTINGS,
+    logoMediaId: imageId(manifest.identity.logo) ?? community.logoMediaId,
+    faviconMediaId: imageId(manifest.identity.favicon) ?? community.faviconMediaId,
+    theme: manifest.theme ?? community.theme,
+    vocabulary: manifest.vocabulary ?? community.vocabulary,
+    home: manifest.home ?? community.home,
+    settings: manifest.settings ?? community.settings,
   });
 
   // ── État et réglages des modules
   for (const mod of installed) {
     const enabled = states.get(mod.key) ?? mod.defaultEnabled;
-    const settings = (manifest.modules[mod.key]?.settings ?? {}) as JsonValue;
+    const declared = manifest.modules[mod.key]?.settings as JsonValue | undefined;
     await db().moduleState.upsert({
       where: { key: mod.key },
-      create: { key: mod.key, enabled, settings },
-      update: { enabled, settings },
+      create: { key: mod.key, enabled, settings: declared ?? {} },
+      update: { enabled, settings: declared },
     });
   }
 

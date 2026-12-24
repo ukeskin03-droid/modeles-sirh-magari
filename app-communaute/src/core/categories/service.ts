@@ -59,7 +59,7 @@ export function isValidCategoryTree(tree: CategoryTreeInput): boolean {
  * supprimées. Les contenus d'une catégorie supprimée ne sont pas touchés : ils deviennent
  * simplement « sans catégorie ».
  */
-export async function saveCategoryTree(tree: CategoryTreeInput): Promise<void> {
+export async function saveCategoryTree(tree: CategoryTreeInput, onDeleted?: (categoryIds: string[]) => Promise<void>): Promise<void> {
   await inTransaction(async () => {
     const existing = await db().category.findMany();
     const byId = new Map(existing.map((category) => [category.id, category]));
@@ -93,6 +93,8 @@ export async function saveCategoryTree(tree: CategoryTreeInput): Promise<void> {
         keptIds.add(savedChild.id);
       }
     }
+    const deletedIds = existing.map((category) => category.id).filter((id) => !keptIds.has(id));
     await db().category.deleteMany({ where: { id: { notIn: [...keptIds] } } });
+    if (deletedIds.length > 0) await onDeleted?.(deletedIds);
   });
 }

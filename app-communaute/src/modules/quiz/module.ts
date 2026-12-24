@@ -11,6 +11,7 @@ import { questionsImportFormat } from "./import";
 import { quizLabels } from "./labels.fr";
 import { quizPackSections } from "./pack";
 import { QuizHomeBlock } from "./ui/QuizHomeBlock";
+import { forgetQuizCategories } from "./service";
 
 export const quizModule: ModuleDefinition = {
   key: "quiz",
@@ -53,6 +54,7 @@ export const quizModule: ModuleDefinition = {
 
   searchProviders: quizSearchProviders,
   personalData: quizPersonalData,
+  onCategoriesDeleted: forgetQuizCategories,
 
   activityEvents: [
     { type: "quiz.answer", labelKey: "quiz.activity.answer" },

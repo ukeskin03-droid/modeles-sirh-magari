@@ -8,10 +8,13 @@
  *   http://localhost:3001  → donnees/peopledoc
  *   http://localhost:3002  → donnees/copropriete
  * C'est exactement le principe « une installation = le code + un dossier de données ».
+ *
+ * Si la démonstration tourne déjà (elle démarre seule à l'ouverture d'un codespace),
+ * relancer la commande arrête l'ancienne et repart avec la dernière version du code.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { chargerEnv, dossierDe, executer, exigerPortLibre, lancer, mettreBaseANiveau, racine } from "./outils.mjs";
+import { chargerEnv, dossierDe, executer, exigerPortLibre, lancer, mettreBaseANiveau, portLibre, racine } from "./outils.mjs";
 
 chargerEnv();
 
@@ -20,8 +23,35 @@ const communautes = [
   { nom: "copropriete", port: "3002" },
 ];
 
-// 0. Vérifier que les ports sont libres (sinon une ancienne version tourne encore).
+// 0. Arrêter la démonstration précédente, dont le numéro de processus est noté dans ce fichier.
+const fichierPid = path.join(racine, "donnees", ".demo.pid");
+const lirePid = () => (fs.existsSync(fichierPid) ? Number(fs.readFileSync(fichierPid, "utf8")) : 0);
+const enVie = (pid) => {
+  try {
+    process.kill(pid, 0);
+    // Sous Linux, on vérifie que ce numéro désigne toujours la démonstration.
+    const commande = `/proc/${pid}/cmdline`;
+    return !fs.existsSync(commande) || fs.readFileSync(commande, "utf8").includes("demo.mjs");
+  } catch {
+    return false;
+  }
+};
+const portsLibres = async () => (await Promise.all(communautes.map(({ port }) => portLibre(port)))).every(Boolean);
+
+const ancienne = lirePid();
+if (ancienne && ancienne !== process.pid && enVie(ancienne)) {
+  if (await portsLibres()) {
+    console.log("\n  La démonstration est déjà en cours de préparation dans un autre terminal : patientez quelques minutes.\n");
+    process.exit(0);
+  }
+  console.log("\n  Arrêt de la démonstration précédente…");
+  process.kill(ancienne, "SIGTERM");
+  for (let essai = 0; essai < 50 && !(await portsLibres()); essai++) await new Promise((suite) => setTimeout(suite, 200));
+}
 for (const { port } of communautes) await exigerPortLibre(port);
+
+fs.mkdirSync(path.dirname(fichierPid), { recursive: true });
+fs.writeFileSync(fichierPid, String(process.pid));
 
 // 1. Charger les exemples (seulement si le dossier de données n'existe pas encore).
 for (const { nom } of communautes) {

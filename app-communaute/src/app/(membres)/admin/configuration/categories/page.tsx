@@ -20,6 +20,9 @@ async function CategoriesStep() {
       <Card>
         <ActionForm action={saveCategoriesAction} className="space-y-6">
           <CategoryTreeEditor
+            // L'éditeur repart des données enregistrées dès que de nouveaux identifiants apparaissent :
+            // sinon un second enregistrement recréerait les catégories ajoutées.
+            key={parents.flatMap((parent) => [parent.id, ...parent.children.map((child) => child.id)]).join(" ")}
             initial={parents.map((parent) => ({ id: parent.id, name: parent.name, children: parent.children.map((child) => ({ id: child.id, name: child.name })) }))}
             labels={{
               add: t("core.config.categories.add"),

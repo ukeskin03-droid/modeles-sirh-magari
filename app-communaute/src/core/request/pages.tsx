@@ -18,6 +18,7 @@
 import { Suspense, type ReactNode } from "react";
 import { after } from "next/server";
 import { recordActivity } from "@/core/activity/log";
+import { FreshOnNavigation } from "@/core/ui/FreshOnNavigation";
 import { PageLoading } from "@/core/ui/PageLoading";
 import { requireCan, requireModule, requireModuleCan, requireViewer } from "./context";
 
@@ -27,7 +28,9 @@ function withBoundary<Props extends object>(Guarded: PageComponent<Props>) {
   return function Page(props: Props) {
     return (
       <Suspense fallback={<PageLoading />}>
-        <Guarded {...props} />
+        <FreshOnNavigation>
+          <Guarded {...props} />
+        </FreshOnNavigation>
       </Suspense>
     );
   };

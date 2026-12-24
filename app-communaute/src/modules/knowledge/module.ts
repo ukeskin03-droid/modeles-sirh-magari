@@ -14,6 +14,7 @@ import { articlesImportFormat } from "./import";
 import { knowledgeLabels } from "./labels.fr";
 import { knowledgePackSections } from "./pack";
 import { KnowledgeHomeBlock } from "./ui/KnowledgeHomeBlock";
+import { db } from "@/core/db/client";
 
 export const knowledgeModule: ModuleDefinition = {
   key: "knowledge",
@@ -55,6 +56,9 @@ export const knowledgeModule: ModuleDefinition = {
 
   searchProviders: knowledgeSearchProviders,
   personalData: knowledgePersonalData,
+  onCategoriesDeleted: async (categoryIds) => {
+    await db().article.updateMany({ where: { categoryId: { in: categoryIds } }, data: { categoryId: null } });
+  },
 
   activityEvents: [],
   notificationEvents: [],

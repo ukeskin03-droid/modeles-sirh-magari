@@ -111,18 +111,26 @@ export type AuthenticationResult = { status: "ok"; userId: string } | { status: 
 /** Vérifie un identifiant et un mot de passe, en bloquant les essais répétés. */
 export async function authenticate(emailInput: string, password: string): Promise<AuthenticationResult> {
   const email = normalizeEmail(emailInput);
+  // Des saisies démesurées ne peuvent correspondre à aucun compte : refus immédiat, sans rien enregistrer.
+  if (email.length > 200 || password.length > 200) return { status: "invalid" };
+
+  // L'essai est compté AVANT la vérification (qui prend du temps) : sinon des dizaines de
+  // tentatives envoyées en même temps passeraient toutes avant d'être comptées.
   const since = new Date(Date.now() - LOCK_WINDOW_MINUTES * 60 * 1000);
-  const failures = await db().loginAttempt.count({ where: { email, createdAt: { gte: since } } });
-  if (failures >= LOCK_AFTER_FAILURES) return { status: "locked" };
+  const attempt = await db().loginAttempt.create({ data: { email } });
+  // Rang de cet essai parmi les essais récents (les suivants, envoyés entre-temps, ne comptent pas).
+  const attempts = await db().loginAttempt.count({ where: { email, createdAt: { gte: since }, id: { lte: attempt.id } } });
+  if (attempts > LOCK_AFTER_FAILURES) {
+    // Refusé sans être vérifié : on ne le garde pas, pour que le blocage ne se prolonge pas.
+    await db().loginAttempt.deleteMany({ where: { id: attempt.id } });
+    return { status: "locked" };
+  }
 
   const user = await db().user.findUnique({ where: { email } });
   dummyHash ??= hashPassword("mot-de-passe-factice");
   const valid = await verifyPassword(password, user?.passwordHash ?? (await dummyHash));
+  if (!user || !user.active || !user.passwordHash || !valid) return { status: "invalid" };
 
-  if (!user || !user.active || !user.passwordHash || !valid) {
-    await db().loginAttempt.create({ data: { email } });
-    return { status: "invalid" };
-  }
   await db().loginAttempt.deleteMany({ where: { email } });
   await db().user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   return { status: "ok", userId: user.id };
@@ -149,7 +157,11 @@ export async function setUserActive(userId: string, active: boolean, actingUserI
   if (!user) throw new UserRuleError("unknown-user");
   if (!active && user.role === "admin" && (await activeAdminCount(userId)) === 0) throw new UserRuleError("last-admin");
   await db().user.update({ where: { id: userId }, data: { active } });
-  if (!active) await deleteUserSessions(userId);
+  if (!active) {
+    await deleteUserSessions(userId);
+    // Un lien d'invitation en circulation ne doit pas redevenir utilisable après réactivation.
+    await db().invitation.deleteMany({ where: { userId, usedAt: null } });
+  }
 }
 
 export async function setUserExpert(userId: string, isExpert: boolean): Promise<void> {

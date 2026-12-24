@@ -26,5 +26,8 @@ export function isPublicPath(pathname: string): boolean {
 export function safeInternalPath(value: unknown, fallback = "/"): string {
   if (typeof value !== "string") return fallback;
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
+  // Espaces et caractères invisibles (tabulation, retour à la ligne…) : le navigateur les
+  // supprime, ce qui transformerait « /<tab>/site.example » en adresse externe.
+  if (/[\u0000-\u0020\u007f]/.test(value)) return fallback;
   return value;
 }

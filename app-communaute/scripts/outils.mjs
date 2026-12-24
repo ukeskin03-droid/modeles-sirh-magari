@@ -76,14 +76,17 @@ export function mettreBaseANiveau(env = {}) {
  * ne pourrait pas démarrer et l'ANCIENNE version continuerait de répondre, sans que
  * rien ne le signale clairement. On s'arrête donc avec une explication.
  */
-export async function exigerPortLibre(port) {
-  const libre = await new Promise((resolve) => {
+export async function portLibre(port) {
+  return new Promise((resolve) => {
     const essai = net.createServer();
     essai.once("error", () => resolve(false));
     essai.once("listening", () => essai.close(() => resolve(true)));
     essai.listen(Number(port));
   });
-  if (libre) return;
+}
+
+export async function exigerPortLibre(port) {
+  if (await portLibre(port)) return;
   console.error(
     `\n  ✖ Le port ${port} est déjà utilisé : l'application tourne sans doute déjà dans un autre terminal.\n` +
       `    Arrêtez-la d'abord (Ctrl+C dans ce terminal, ou fermez-le avec l'icône corbeille),\n` +

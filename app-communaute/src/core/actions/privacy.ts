@@ -27,6 +27,7 @@ export async function changePasswordAction(_state: FormState, data: FormData): P
   await db().user.update({ where: { id: viewer.id }, data: { passwordHash: await hashPassword(password) } });
   // Par sécurité, toutes les sessions sont fermées, puis on en rouvre une pour cet appareil.
   await deleteUserSessions(viewer.id);
+  await db().invitation.deleteMany({ where: { userId: viewer.id, usedAt: null } });
   await openSession(viewer.id);
   return { notice: t("core.privacy.password.done") };
 }

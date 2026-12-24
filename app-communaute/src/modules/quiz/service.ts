@@ -64,26 +64,101 @@ export async function saveQuestion(id: string | null, input: QuestionInput, ref?
       ? await db().question.update({ where: { id }, data })
       : await db().question.create({ data: { ...data, ref: ref ?? (await newQuestionRef()) } });
 
-    // Les réponses sont réécrites seulement si elles ont changé : cela préserve le
-    // détail des tentatives déjà enregistrées quand on ne corrige que l'énoncé.
-    const existing = await db().questionOption.findMany({ where: { questionId: question.id }, orderBy: { position: "asc" } });
-    const wanted = input.options.map((option) => ({ label: option.label.trim(), isCorrect: option.isCorrect }));
-    const same = existing.length === wanted.length && existing.every((option, index) => option.label === wanted[index].label && option.isCorrect === wanted[index].isCorrect);
-    if (!same) {
-      await db().questionOption.deleteMany({ where: { questionId: question.id } });
-      for (const [position, option] of wanted.entries()) {
-        await db().questionOption.create({ data: { questionId: question.id, ...option, position } });
-      }
-    }
+    await saveOptions(question.id, input.options);
     return question.id;
   });
 }
 
+/**
+ * Enregistre les réponses proposées EN GARDANT leurs identifiants : les tentatives
+ * enregistrées ou en cours les désignent. Les recréer effacerait le détail des résultats.
+ * Une réponse est reconnue à son texte, sinon à sa place (simple correction de texte).
+ */
+async function saveOptions(questionId: string, options: QuestionInput["options"]): Promise<void> {
+  const existing = await db().questionOption.findMany({ where: { questionId }, orderBy: { position: "asc" } });
+  const wanted = options.map((option) => ({ label: option.label.trim(), isCorrect: option.isCorrect }));
+  const unused = new Set(existing);
+  const reuse = (option: (typeof existing)[number] | undefined) => {
+    if (!option || !unused.has(option)) return undefined;
+    unused.delete(option);
+    return option;
+  };
+  const byLabel = wanted.map((option) => reuse([...unused].find((candidate) => candidate.label === option.label)));
+  const matches = byLabel.map((match, index) => match ?? reuse(existing[index]));
+
+  if (unused.size > 0) await db().questionOption.deleteMany({ where: { id: { in: [...unused].map((option) => option.id) } } });
+  const addedIds: string[] = [];
+  for (const [position, option] of wanted.entries()) {
+    const match = matches[position];
+    if (match) await db().questionOption.update({ where: { id: match.id }, data: { ...option, position } });
+    else addedIds.push((await db().questionOption.create({ data: { questionId, ...option, position } })).id);
+  }
+  if (addedIds.length === 0 && unused.size === 0) return;
+
+  // Les tentatives en cours voient les réponses ajoutées et ne voient plus les retirées.
+  const removed = new Set([...unused].map((option) => option.id));
+  for (const attempt of await unfinishedAttempts()) {
+    const entries = attempt.entries.map((entry) =>
+      entry.q === questionId ? { ...entry, o: [...entry.o.filter((id) => !removed.has(id)), ...addedIds] } : entry,
+    );
+    if (attempt.entries.some((entry) => entry.q === questionId)) {
+      await db().quizAttempt.update({ where: { id: attempt.id }, data: { draw: entries } });
+    }
+  }
+}
+
+async function unfinishedAttempts() {
+  const attempts = await db().quizAttempt.findMany({ where: { finishedAt: null } });
+  return attempts.map((attempt) => ({ ...attempt, entries: attempt.draw as unknown as DrawEntry[] }));
+}
+
+/** Retire une question des tentatives en cours, pour qu'elles puissent se terminer. */
+async function removeFromUnfinishedAttempts(questionId: string): Promise<void> {
+  for (const attempt of await unfinishedAttempts()) {
+    const index = attempt.entries.findIndex((entry) => entry.q === questionId);
+    if (index < 0) continue;
+    const entries = attempt.entries.filter((entry) => entry.q !== questionId);
+    if (entries.length === 0) {
+      await db().quizAttempt.delete({ where: { id: attempt.id } });
+      continue;
+    }
+    const currentIndex = index < attempt.currentIndex ? attempt.currentIndex - 1 : attempt.currentIndex;
+    const finished = currentIndex >= entries.length;
+    const score = finished ? scoreOf(await db().quizAttemptAnswer.findMany({ where: { attemptId: attempt.id, questionId: { not: questionId } } })) : null;
+    await db().quizAttempt.update({
+      where: { id: attempt.id },
+      data: {
+        draw: entries,
+        total: entries.length,
+        currentIndex: Math.min(currentIndex, entries.length - 1),
+        score,
+        finishedAt: finished ? new Date() : null,
+      },
+    });
+  }
+}
+
 export async function deleteQuestion(id: string): Promise<void> {
   await inTransaction(async () => {
+    await removeFromUnfinishedAttempts(id);
     await removeLinksOf({ type: "quiz.question", id });
     await db().question.deleteMany({ where: { id } });
+    // Un quiz publié qui n'a plus aucune question repasse en brouillon.
+    await db().quiz.updateMany({ where: { status: "published", selection: "manual", questions: { none: {} } }, data: { status: "draft" } });
   });
+}
+
+/**
+ * Des catégories ont été supprimées : les questions deviennent « sans catégorie ». Une
+ * règle de tirage sans catégorie signifierait « toutes » : on la retire, et le quiz
+ * repasse en brouillon pour que sa composition soit revue.
+ */
+export async function forgetQuizCategories(categoryIds: string[]): Promise<void> {
+  await db().question.updateMany({ where: { categoryId: { in: categoryIds } }, data: { categoryId: null } });
+  const rules = await db().quizRule.findMany({ where: { categoryId: { in: categoryIds } } });
+  if (rules.length === 0) return;
+  await db().quizRule.deleteMany({ where: { id: { in: rules.map((rule) => rule.id) } } });
+  await db().quiz.updateMany({ where: { id: { in: rules.map((rule) => rule.quizId) } }, data: { status: "draft" } });
 }
 
 // ── Quiz ─────────────────────────────────────────────────────────────────────
@@ -272,6 +347,7 @@ function review(question: Awaited<ReturnType<typeof questionsOfDraw>>[number], a
  */
 export async function getAttemptView(attemptId: string, userId: string): Promise<AttemptView> {
   const attempt = await loadAttempt(attemptId, userId);
+  if (!attempt.finishedAt && attempt.quiz.status !== "published") throw new QuizError("notAvailable");
   const questions = await questionsOfDraw(attempt.entries);
   const answers = new Map(attempt.answers.map((answer) => [answer.questionId, answer]));
   const base = {
@@ -330,6 +406,7 @@ export async function answerCurrentQuestion(attemptId: string, userId: string, s
   return inTransaction(async () => {
     const attempt = await loadAttempt(attemptId, userId);
     if (attempt.finishedAt) throw new QuizError("alreadyAnswered");
+    if (attempt.quiz.status !== "published") throw new QuizError("notAvailable");
     const entry = attempt.entries[attempt.currentIndex];
     if (!entry || attempt.answers.some((answer) => answer.questionId === entry.q)) throw new QuizError("alreadyAnswered");
 

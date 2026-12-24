@@ -10,6 +10,7 @@ import { newsContentTypes, newsPersonalData, newsSearchProviders } from "./conte
 import { newsLabels } from "./labels.fr";
 import { newsPackSections } from "./pack";
 import { NewsHomeBlock } from "./ui/NewsHomeBlock";
+import { db } from "@/core/db/client";
 
 export const newsModule: ModuleDefinition = {
   key: "news",
@@ -49,6 +50,9 @@ export const newsModule: ModuleDefinition = {
 
   searchProviders: newsSearchProviders,
   personalData: newsPersonalData,
+  onCategoriesDeleted: async (categoryIds) => {
+    await db().newsItem.updateMany({ where: { categoryId: { in: categoryIds } }, data: { categoryId: null } });
+  },
 
   activityEvents: [],
   notificationEvents: [],

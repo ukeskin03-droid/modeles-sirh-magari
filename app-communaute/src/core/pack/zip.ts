@@ -22,7 +22,9 @@ export function readPackZip(data: Uint8Array): Pack {
     entries = unzipSync(data, {
       filter: (file) => {
         if (file.name.endsWith("/")) return false; // dossier
-        total += file.originalSize;
+        // Un fichier « stocké » (non compressé) est recopié tel quel : la taille annoncée
+        // ne fait pas foi, on retient la plus grande des deux.
+        total += file.compression === 0 ? Math.max(file.size, file.originalSize) : file.originalSize;
         count++;
         if (count > MAX_FILES || total > MAX_TOTAL_BYTES) throw new PackError(["Ce fichier .zip est trop volumineux pour être un pack."]);
         return isSafePath(file.name);
