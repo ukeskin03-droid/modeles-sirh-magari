@@ -14,11 +14,13 @@ import type { NextConfig } from "next";
 
 /**
  * Protection contre les envois de formulaires venus d'autres sites : Next.js vérifie
- * que la page qui envoie un formulaire a la même adresse que le serveur. Quand
- * l'application est derrière un relais (GitHub Codespaces, certains hébergeurs), le
- * serveur ne connaît que son adresse interne (localhost:3001) et refuse tout. On lui
- * indique donc son adresse publique, tirée de APP_URL. Ce réglage est relu à chaque
- * démarrage : pas besoin de reconstruire l'application quand APP_URL change.
+ * que l'adresse de la page qui envoie un formulaire (« Origin ») correspond à celle
+ * sous laquelle le serveur est joint. Derrière un relais, les deux peuvent différer et
+ * TOUS les formulaires (dont la connexion) sont alors refusés. On autorise donc :
+ *  - l'adresse publique de l'installation (APP_URL) ;
+ *  - dans GitHub Codespaces, « localhost:<port> » : le relais de Codespaces annonce
+ *    l'adresse publique mais présente la page comme venant de localhost.
+ * Ce réglage est relu à chaque démarrage, sans reconstruire l'application.
  */
 function allowedOrigins(): string[] {
   const origins: string[] = [];
@@ -30,12 +32,13 @@ function allowedOrigins(): string[] {
       // Adresse mal écrite : ignorée.
     }
   }
-  // Filet de sécurité dans GitHub Codespaces : les adresses du relais du codespace.
   if (process.env.CODESPACES === "true") {
+    origins.push(`localhost:${process.env.PORT || "3000"}`);
     origins.push(`*.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || "app.github.dev"}`);
   }
   return origins;
 }
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
