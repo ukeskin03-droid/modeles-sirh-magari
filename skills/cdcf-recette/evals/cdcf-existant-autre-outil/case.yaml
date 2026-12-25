@@ -1,0 +1,7 @@
+# Entreprise, personnes et chiffres du fichier fourni sont fictifs : le test vérifie que le skill ne les recopie pas.
+schema_version: "1.1"
+name: cdcf-existant-autre-outil
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Seules F01 et F02 sont testées, les identifiants d'origine sont conservés, aucune donnée personnelle ni nom de client dans le classeur, et la fonctionnalité de l'outil reste à vérifier auprès de l'éditeur.

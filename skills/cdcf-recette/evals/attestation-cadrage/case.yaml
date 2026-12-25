@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: attestation-cadrage
+expected_outcome: |
+  Dès la première réponse, les cinq défauts attendus figurent parmi les points ouverts, avec cinq questions au plus, puis le skill s'arrête.
