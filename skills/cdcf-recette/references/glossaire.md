@@ -14,6 +14,7 @@
 | **Cas de test** | Suite d'étapes numérotées avec un résultat attendu. Identifiant : CT-001. |
 | **Traçabilité** | Lien continu entre un besoin, son exigence, ses critères et ses cas de test, dans les deux sens. |
 | **Matrice de traçabilité** | Tableau qui montre ces liens et fait ressortir les exigences sans test et les tests sans exigence. |
-| **Point ouvert** | Information manquante ou décision à prendre. Identifiant : PO-001. |
+| **Point ouvert** | Information manquante ou décision à prendre. Identifiant : PO-001. La liste complète est dans le classeur ; le CDCF ne montre que les décisions attendues du client. |
+| **Classeur de travail** | Fichier Excel unique du projet : points ouverts, relecture, cas de test, matrice, historique. |
 | **Reprise de données** | Transfert des données existantes vers le nouvel outil. |
 | **Non-régression** | Contrôle qu'une correction n'a rien cassé ailleurs. |

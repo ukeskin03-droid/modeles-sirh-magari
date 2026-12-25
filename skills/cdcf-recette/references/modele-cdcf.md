@@ -4,92 +4,87 @@ Deux fichiers Word, une seule méthode. Ce guide explique comment les remplir. C
 
 ## Choisir le modèle
 
-| Modèle | Pour | Particularités |
-| --- | --- | --- |
-| `modele-cdcf.docx` | SIRH, autre logiciel, application, tout projet informatique | Données, interfaces, habilitations, annexes A à E |
-| `modele-cdcf-projet.docx` | Organisation, service, déménagement, événement, tout projet sans informatique | Plus court, sans vocabulaire informatique, une seule annexe (lots et jalons) |
-
-Un projet d'organisation qui comprend un outil prend le premier. Les 14 sections gardent le même numéro et le même rôle dans les deux modèles : les règles, les identifiants et les tests ne changent pas.
-
-## Adapter au type de projet
-
-Les annexes répondent à ce dont l'équipe a besoin pour agir.
-
-| Type de projet | Qui utilise le CDCF | Annexes | Questions à ajouter au cadrage |
-| --- | --- | --- | --- |
-| **Implémentation d'un outil** (SIRH, paie, autre progiciel) | Intégrateur, éditeur, équipe métier | A, D, E | Outil et version, modules souscrits, reprise, paramétrage existant, bascule |
-| **Création d'une application** | Équipe ou outil de développement | B, C, E | Utilisateurs et appareils, parcours, états d'écran, hors ligne, langues, hébergement, qui maintient |
-| **Autre projet informatique** (migration, interface, infrastructure) | Équipe technique, exploitation | C, D, E | Existant, dépendances, interruption permise, retour arrière, surveillance |
-| **Projet non informatique** (organisation, service, déménagement, événement) | Responsable et contributeurs | Celle du modèle projet | Livrables, responsables, jalons, budget, personnes concernées, critères de réussite |
-
-Un projet informatique peut combiner plusieurs types : prendre toutes les annexes utiles.
-
-| Annexe | Contenu |
+| Modèle | Pour |
 | --- | --- |
-| A. Couverture par l'outil | Par exigence : standard, paramétrage, développement ou non couvert, avec la source. Sans source : « à vérifier auprès de l'éditeur ». |
-| B. Parcours et écrans | Par écran : but, contenu, actions, exigences servies, et ses états vide, en chargement, en erreur et sans droit d'accès |
-| C. Architecture et choix techniques | Composant, choix retenu ou à décider, raison, exigence concernée. Un choix que personne n'a fait devient un point ouvert. |
-| D. Environnements, bascule et retour arrière | Étape, condition pour passer à la suite, responsable, retour arrière |
-| E. Lots, jalons, responsabilités et budget | Lot, exigences incluses, date, responsable (fonction), dépendance, coût |
+| `modele-cdcf.docx` | SIRH, autre logiciel, application, tout projet informatique |
+| `modele-cdcf-projet.docx` | Organisation, service, déménagement, événement : tout projet sans informatique. Même plan, en mots courants. |
 
-**Pour une application**, le CDCF sert souvent d'entrée directe au développement. Chaque exigence doit alors préciser, ou renvoyer en point ouvert : les données manipulées et leur format, les états possibles, les messages d'erreur, les droits. Un calcul est décrit avec sa formule, ses unités, ses arrondis et un exemple chiffré.
+Un projet d'organisation qui comprend un outil prend le premier.
 
-**Hors informatique**, le « système » est ce que le projet livre. Écrire « Le service doit… », « Le dispositif doit… » ou « L'organisation doit… ». Les règles d'habilitation (HAB-01) deviennent des autorisations : qui décide, qui accède, qui signe. Écrire « Sans objet » dans une section où rien ne s'applique.
+## Deux lecteurs, deux fichiers
+
+| Le client lit le CDCF (Word) | Le consultant travaille dans le classeur (Excel) |
+| --- | --- |
+| Le besoin, les décisions à prendre, les exigences à valider | Tous les points ouverts, la relecture, les cas de test, la matrice |
+| 5 pages jusqu'à 10 exigences | Sans limite, avec des filtres |
+
+Le classeur est `modele-cas-de-test.xlsx`. À l'étape RÉDIGER, le livrer avec les onglets Mode d'emploi, Points ouverts et Historique.
+
+**Version détaillée**, seulement si l'utilisateur la demande ou l'accepte : pour un intégrateur, des développeurs ou un appel d'offres. Même document, avec tous les points ouverts en fin de document et les annexes utiles. Pour une application, elle peut être en Markdown et décrit aussi les formats de données, les états possibles et les messages d'erreur.
 
 ## Plan
 
-Titres du modèle informatique ; le modèle projet les reprend en mots courants.
-
-| Section | Contenu attendu | Si l'information manque |
+| Section | Contenu | Repère |
 | --- | --- | --- |
-| 1. Contexte, objectifs et périmètre | Besoin, objectifs avec indicateur, périmètre, hors périmètre | PO sur l'indicateur ou la limite |
-| 2. Acteurs, profils et habilitations | Profils, rôle, population ; qui peut faire quoi, sur quel périmètre | PO par profil incertain |
-| 3. Hypothèses, contraintes et dépendances | Ce qui est tenu pour vrai, imposé ou attendu d'un tiers | PO sur chaque hypothèse à vérifier |
-| 4. Processus actuel et cible | Une ligne par étape, avec le cas d'échec | PO sur chaque refus ou absence de réponse non prévu |
-| 5. Données, reprise et conservation | Donnée, source, sens, caractère personnel, reprise, durée. Projet : documents et matériel | PO, et section 10 si donnée personnelle |
-| 6. Interfaces et volumes | Émetteur, destinataire, fréquence, volume, cas d'échec. Projet : échanges entre équipes | PO, jamais de volume estimé |
-| 7. Règles de gestion transverses | Règles communes à plusieurs exigences (RGT-01) | – |
-| 8. Exigences fonctionnelles | Récapitulatif, puis une fiche par exigence | – |
-| 9. Exigences non fonctionnelles | Même fiche, code module NFO | PO, jamais de seuil inventé |
-| 10. Conformité | Points à faire valider et par qui | Signaler, ne pas conclure |
-| 11. Plan de recette | Critères d'entrée et de sortie, environnement, données, itérations | PO |
-| 12. Risques | Risque, conséquence, mesure | – |
-| 13. Points ouverts et décisions | Tous les PO, y compris fermés | – |
-| 14. Historique des versions | Version, date, identifiants touchés, motif | – |
+| L'essentiel | Besoin, objectif et sa mesure, ce qui change, nombre d'exigences | 5 lignes |
+| Décisions attendues | Points ouverts que seul le client peut fermer, bloquants d'abord, et ce que la réponse change | 10 lignes |
+| Périmètre | Inclus, exclu | 1 tableau |
+| Acteurs et droits | Profil, rôle, droits et limites | 1 ligne par profil |
+| Fonctionnement cible | Étape, acteur, action, « sinon » | 1 ligne par étape |
+| Exigences | Une fiche courte par exigence, fonctionnelle ou non (code module NFO) | 4 fiches par page |
+| Données et échanges | Ce qui circule, d'où vers où, volume, conservation | Seulement ce qui est connu |
+| Points à faire valider | Droit du travail, paie, RGPD, sécurité : sujet et personne compétente | 1 ligne par point |
+| Recette | Qui teste, où, quand, condition d'acceptation | 3 lignes |
+| Versions | Version, date, identifiants touchés, motif | 1 ligne par version |
 
-Garder toutes les sections. Une section sans contenu porte « Non traité à ce stade » et renvoie à un point ouvert : le vide doit se voir. Retirer du fichier les annexes sans lien avec le type de projet.
+**Une section sans contenu disparaît.** Ce qui manque et compte figure déjà dans « Décisions attendues » ; le reste est dans le classeur.
 
-Les objectifs, priorités et risques proposés par le skill portent « déduit » jusqu'à confirmation.
+**Dire une fois.** Une règle vit dans la fiche de son exigence, pas en plus dans un tableau de règles. Une règle commune à plusieurs exigences (RGT-01) s'écrit une seule fois, avant les fiches. Un risque s'écrit dans « Ce que la réponse change ». Pas de tableau récapitulatif des exigences en dessous de 15.
+
+## Annexes
+
+N'en joindre une que si elle a un contenu décidé. Une annexe faite de points ouverts ou de déductions ne va pas au client.
+
+| Annexe | Type de projet |
+| --- | --- |
+| Couverture par l'outil : standard, paramétrage, développement ou non couvert, avec la source | Implémentation |
+| Parcours et écrans : but, contenu, actions, états vide, en chargement, en erreur, sans droit | Application |
+| Choix techniques | Application, autre projet informatique |
+| Bascule et retour arrière | Implémentation, autre projet informatique |
+| Lots, jalons et budget | Tous |
+
+## Questions de cadrage selon le projet
+
+- **Implémentation** : outil et version, modules souscrits, reprise, paramétrage existant, bascule.
+- **Application** : utilisateurs et appareils, parcours, hors ligne, langues, hébergement, qui maintient.
+- **Autre projet informatique** : existant, dépendances, interruption permise, retour arrière, surveillance.
+- **Non informatique** : livrables, responsables, jalons, budget, personnes concernées, critères de réussite. Le « système » est ce que le projet livre : écrire « Le service doit… » ou « L'accueil doit… ». Une habilitation (HAB-01) dit qui décide, qui accède, qui signe.
 
 ## Fiche d'exigence
 
-Exemple fictif (implémentation) :
+Exemple fictif :
 
-| Champ | Contenu |
+| EX-ABS-001 | Annuler une demande d'absence · Must · proposée |
 | --- | --- |
-| Identifiant | EX-ABS-001 |
-| Énoncé | Le système doit permettre au salarié d'annuler une demande d'absence non encore validée. |
-| Source | Responsable de l'administration du personnel, atelier 2 (déclaré) |
-| Priorité | Must (déclaré) |
-| Profils concernés | Salarié, manager |
-| Règles de gestion | RG-01 : seule une demande au statut « En attente » peut être annulée. |
-| Règles d'habilitation | HAB-01 : un salarié annule uniquement ses propres demandes. |
-| Critères d'acceptation | CA-01 : Étant donné une demande « En attente », Quand le salarié l'annule, Alors elle passe au statut « Annulée » et disparaît de la liste à valider du manager.<br>CA-02 : Étant donné une demande « Validée », Quand le salarié l'ouvre, Alors l'action d'annulation n'est pas proposée. |
-| Points ouverts | PO-004 : le manager est-il prévenu de l'annulation ? |
-| Statut | proposée |
+| Exigence | Le système doit permettre au salarié d'annuler une demande d'absence non encore validée. |
+| Règles et droits | RG-01 : seule une demande « En attente » s'annule.<br>HAB-01 : un salarié annule uniquement ses demandes. |
+| Accepté si | CA-01 : Étant donné une demande « En attente », Quand le salarié l'annule, Alors elle passe à « Annulée » et quitte la liste à valider du manager.<br>CA-02 : Étant donné une demande « Validée », Quand le salarié l'ouvre, Alors l'annulation n'est pas proposée. |
+| Origine | Responsable de l'administration du personnel, atelier 2 · Pour : salarié, manager · PO-004 |
 
-Même format, autres projets (énoncé et premier critère) :
+Même format ailleurs :
 
-- **Application** : « Le système doit enregistrer un brouillon de la note de frais quand le réseau est absent. » CA-01 : Étant donné un téléphone hors ligne, Quand l'utilisateur enregistre une note, Alors elle figure dans la liste avec la mention « Non envoyée ».
-- **Non informatique** : « Le service d'accueil doit remettre un badge à chaque nouvel arrivant le jour de son arrivée. » CA-01 : Étant donné un arrivant annoncé la veille avant 17 h, Quand il se présente à l'accueil, Alors un badge à son nom lui est remis et le registre porte la date et l'heure.
+- **Application** : « Le système doit enregistrer un brouillon de la note de frais quand le réseau est absent. »
+- **Non informatique** : « Le service d'accueil doit remettre un badge à chaque nouvel arrivant le jour de son arrivée. »
 
 Contrôler chaque fiche :
 
-- Un seul « doit ». S'il faut un « et », faire deux exigences.
+- Un seul « doit ». S'il faut un « et », faire deux exigences. À l'inverse, ne pas créer une exigence pour un simple cas de la précédente : c'est un critère.
 - Chaque critère se vérifie par oui ou non, sans adjectif.
+- 1 à 3 critères : le cas normal, puis les cas où le comportement change. Les populations traitées de la même façon tiennent dans un seul critère (« un salarié en CDI ou en CDD »).
+- Une règle d'habilitation se teste directement : ne pas la répéter en critère.
 - Chaque règle de gestion est couverte par un critère, sinon elle ne sera pas testée.
 - L'énoncé dit le besoin, pas la solution ni l'écran d'un éditeur.
-- Le statut vaut « proposée » tant que l'utilisateur n'a pas validé cette exigence.
+- Les priorités proposées par le skill portent « déduit ».
 - Une exigence validée avant que ses critères soient écrits garde son statut, mais ses critères sont « à confirmer » : ouvrir un point ouvert et le rappeler avant de tester.
 
 ## Compléter un CDCF existant
@@ -98,7 +93,7 @@ Garder le plan, les identifiants et le texte d'origine. Ajouter ce qui manque (c
 
 ## Remplir le modèle Word
 
-Avec `python-docx` : chaque tableau a une ligne d'en-tête et une ligne d'exemple entre crochets à dupliquer ; la fiche d'exigence est le tableau à deux colonnes dont la première cellule vaut « Identifiant ». Les paragraphes de style `Consigne` sont à supprimer.
+Avec `python-docx` : chaque tableau a une ligne d'en-tête et une ligne d'exemple entre crochets à dupliquer. La fiche d'exigence est le tableau dont la première cellule vaut « [EX-MODULE-001] ». Supprimer les paragraphes de style `Consigne`, puis chaque titre et tableau sans contenu.
 
 ```python
 from copy import deepcopy
@@ -124,10 +119,23 @@ def remplir(tableau, lignes):             # tableaux à en-tête
 def trouver(*entete):                     # tableau dont l'en-tête commence par ces libellés
     return next(t for t in d.tables if [c.text for c in t.rows[0].cells][:len(entete)] == list(entete))
 
-fiche = next(t for t in d.tables if len(t.columns) == 2 and t.cell(0, 0).text == "Identifiant")
-vierge = deepcopy(fiche._tbl)             # puis : insérer un titre « EX-… » et une copie par exigence
+def supprimer(titre):                     # retire une section : son titre et tout ce qui suit jusqu'au titre suivant
+    h = next(p for p in d.paragraphs if p.style.name == "Heading 1" and p.text == titre)._p
+    while True:
+        suite = h.getnext(); h.getparent().remove(h); h = suite
+        if h is None or h.tag.endswith("sectPr") or (h.pPr is not None and h.pPr.pStyle is not None and h.pPr.pStyle.val == "Heading1" if h.tag.endswith("}p") else False): break
+
+fiche = trouver("[EX-MODULE-001]")
+vierge, espace = deepcopy(fiche._tbl), fiche._tbl.getnext()
+def ajouter_fiche(cinq_lignes):           # [(identifiant, titre · priorité · statut), ("Exigence", …), …]
+    from docx.table import Table
+    t = deepcopy(vierge); espace.addprevious(t); espace.addprevious(deepcopy(espace))
+    for row, (a, b) in zip(list(Table(t, d).rows), cinq_lignes):
+        if not b: t.remove(row._tr); continue
+        ecrire(row.cells[0], a); ecrire(row.cells[1], b)
+# après la dernière fiche : fiche._tbl.getparent().remove(fiche._tbl)
 
 for p in [p for p in d.paragraphs if p.style.name == "Consigne"]: p._p.getparent().remove(p._p)
 ```
 
-Compléter aussi le titre, l'en-tête de page et les paragraphes entre crochets. Convertir en PDF si possible pour contrôler la mise en page avant de livrer.
+Compléter aussi le titre, l'en-tête de page et les paragraphes entre crochets. Convertir en PDF si possible : contrôler la mise en page et le nombre de pages. S'il dépasse le repère, fusionner et couper avant de livrer, ou dire pourquoi.

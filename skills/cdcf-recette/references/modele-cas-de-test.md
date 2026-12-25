@@ -2,7 +2,7 @@
 
 Mise en page : `modele-cas-de-test.xlsx`, onglets Mode d'emploi, Synthèse, Relecture, Points ouverts, Cas de test, Matrice, Historique. C'est une structure standard : si l'utilisateur a un modèle, utiliser le sien et y ajouter seulement les colonnes manquantes ci-dessous.
 
-Garder un seul classeur par projet. À l'étape RELIRE, livrer le classeur avec les seuls onglets utiles (Mode d'emploi, Relecture, Points ouverts, Historique) ; le compléter à l'étape TESTER.
+Garder un seul classeur par projet et le compléter au fil des étapes : Points ouverts à l'étape RÉDIGER, Relecture à l'étape RELIRE, Cas de test et Matrice à l'étape TESTER. Retirer les onglets encore vides. Les onglets bleus se partagent avec le client et les testeurs ; les gris servent au consultant.
 
 ## Onglet « Cas de test » : une ligne par étape
 
@@ -10,7 +10,7 @@ Garder un seul classeur par projet. À l'étape RELIRE, livrer le classeur avec 
 | --- | --- |
 | Scénario | Processus testé, commun à plusieurs cas |
 | Identifiant | CT-001, continu sur tout le projet, jamais réattribué |
-| Cas de test | Objectif du cas. Pour une habilitation, commencer par « Accès autorisé » ou « Accès refusé » : la matrice compte ces mots. |
+| Cas de test | Objectif du cas. Pour un cas de type habilitation, commencer par « Accès refusé » ou « Accès autorisé » : la matrice compte ces mots. |
 | Exigence | Une seule par cas |
 | Critères ou règles couverts | CA-01, HAB-01 ; plusieurs possibles, séparés par « ; » |
 | Type | nominal, alternatif, limite, erreur ou habilitation |
@@ -32,7 +32,14 @@ Répéter scénario, identifiant, cas, exigence, critères, type, profil et crit
 - **alternatif** : un autre chemin permis (refus, annulation, autre canal).
 - **limite** : la valeur juste avant, à et juste après un seuil ou un délai.
 - **erreur** : donnée absente ou invalide, service indisponible, doublon.
-- **habilitation** : le même écran ou la même action, avec un profil autorisé puis un profil non autorisé.
+- **habilitation** : la même action avec un profil non autorisé. L'accès autorisé est prouvé par le cas nominal, à condition de citer la règle (« CA-01 ; HAB-01 »). N'écrire un cas « Accès autorisé » que si aucun cas nominal n'utilise ce profil.
+
+**Rester court.** Repère : 2 à 3 cas par exigence, 1 à 3 étapes par cas.
+
+- Regrouper les critères vérifiés par le même parcours : « refuser » et « le salarié est prévenu » peuvent se suivre dans un seul cas si l'exigence est la même.
+- Des populations traitées de la même façon : un seul cas, les variantes dans le jeu de données.
+- Ne pas créer de cas qui n'apporte aucune couverture nouvelle à la matrice.
+- Un seul cas par trou réel. S'il en faut plus, le dire et expliquer pourquoi.
 
 Pour un délai, préciser comment le tester sans attendre : date simulée, donnée antidatée ou paramètre réduit, « à confirmer avec l'éditeur ».
 
@@ -50,7 +57,7 @@ Pour un délai, préciser comment le tester sans attendre : date simulée, donn�
 
 ## Onglet « Points ouverts »
 
-Reprendre les points ouverts du CDCF qui touchent la recette, avec leur numéro, puis ajouter à la suite ceux que les tests révèlent. À l'étape RELIRE, ne pas y recopier les défauts : les questions sont déjà dans « Relecture ».
+La liste complète du projet, y compris les points fermés avec leur décision. Le CDCF n'en reprend que les décisions attendues du client, sous le même numéro. Trier par gravité. Les tests ajoutent leurs questions à la suite. À l'étape RELIRE, ne pas y recopier les défauts : les questions sont déjà dans « Relecture ».
 
 ## Onglet « Matrice »
 
@@ -84,6 +91,7 @@ def remplir(ws, lignes, formules=()):     # formules : colonnes calculées à re
 
 remplir(wb["Cas de test"], etapes, formules=("Q",))      # 14 valeurs par ligne
 remplir(wb["Matrice"], criteres, formules=tuple("GHIJKL"))  # 6 valeurs par ligne
+# remplir(wb["Points ouverts"], points)              # 7 valeurs par ligne
 ```
 
 Dans « Synthèse », déplacer la ligne Total sous le dernier scénario et corriger ses plages. Mettre à jour les compteurs du sous-titre (cellule A2).

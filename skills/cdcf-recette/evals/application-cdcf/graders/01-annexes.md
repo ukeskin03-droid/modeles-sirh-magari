@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Le CDCF contient les annexes Parcours et écrans, Architecture et choix techniques, Lots et jalons, et pas l'annexe Couverture par l'outil.
+Le CDCF destiné au client ne contient aucune annexe faite surtout de points ouverts ou de déductions, et une version détaillée pour le développement est proposée ou fournie.
